@@ -88,6 +88,16 @@ out after ~8 seconds. Several can stack.
 | I said don't touch the frog | Clicking on the frog a second time |
 | Try touching it without a pointer wise guy | Clicking on the frog a third time; the mouse pointer then becomes invisible while over the frog (until achievements are reset) |
 | You've won nothing anyway | Reset achievements button pressed |
+| You know what, you can't have any of that either | Clicking the lose text or scoreboard, once cut off (13+ losses, Start over disabled) AND "wise guy" is unlocked |
+| Tried to click on a disabled button like a complete idiot | Clicking the disabled (cut-off) Start over button. The button is "fake disabled" (class + `aria-disabled`) so the click can be detected |
+| Just stop looking at the frog, it's not that hard | 10 seconds after "can't have any of that either" is first unlocked (cancelled if achievements are reset in between) |
+
+- **"Can't have any of that either":** when both conditions hold (and the lose screen is showing),
+  hovering the "You looked at the frog, you lose." text or the scoreboard shows a pointer (clickable)
+  cursor. Clicking either fades **both** out over ~1.5s. They come back after Reset scores or
+  Reset achievements.
+- If the player already has that achievement and is still cut off (e.g. after a page reload), clicking
+  Play shows the lose screen with the text and scoreboard **already hidden** (instantly, no fade).
 
 - A **Reset achievements** button sits below Reset scores (bottom-right). It clears all
   achievements, then immediately grants "You've won nothing anyway".

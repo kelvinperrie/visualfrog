@@ -115,14 +115,26 @@ var startOverMessages = {
 };
 var CUT_OFF_AT = 13;
 
+// The button is only *made to look* disabled (class + aria-disabled) rather than using the real
+// `disabled` attribute, because truly disabled buttons don't receive clicks, and we want to
+// catch those clicks for an achievement.
+function setStartOverDisabled(isDisabled) {
+  startOverBtn.classList.toggle("is-disabled", isDisabled);
+  startOverBtn.setAttribute("aria-disabled", isDisabled ? "true" : "false");
+}
+
+function isStartOverDisabled() {
+  return startOverBtn.classList.contains("is-disabled");
+}
+
 function updateStartOverBtn() {
   if (scores.lost >= CUT_OFF_AT) {
     // Cut off: button stays disabled until scores are reset
     startOverBtn.textContent = "I'm sorry, you're not cut out for this, I'm cutting you off";
-    startOverBtn.disabled = true;
+    setStartOverDisabled(true);
   } else {
     startOverBtn.textContent = startOverMessages[scores.lost] || "Start over";
-    startOverBtn.disabled = false;
+    setStartOverDisabled(false);
   }
 }
 
@@ -140,7 +152,10 @@ var ACHIEVEMENTS = {
   "dont-touch-the-frog": "Don't touch the frog",
   "won-nothing": "You've won nothing anyway",
   "i-said-dont-touch": "I said don't touch the frog",
-  "wise-guy": "Try touching it without a pointer wise guy"
+  "wise-guy": "Try touching it without a pointer wise guy",
+  "cant-have-that-either": "You know what, you can't have any of that either",
+  "just-stop-looking": "Just stop looking at the frog, it's not that hard",
+  "clicked-disabled-button": "Tried to click on a disabled button like a complete idiot"
 };
 
 // Which loss number unlocks which achievement
@@ -212,6 +227,13 @@ document.getElementById("play-btn").addEventListener("click", function () {
     unlockAchievement(LOSS_ACHIEVEMENTS[scores.lost]);
   }
 
+  updateTakeAway();
+
+  // Already taken away before (e.g. after a page reload)? Then it's simply gone, no fade.
+  if (unlocked["cant-have-that-either"] && canTakeItAway()) {
+    hideTakenAway(true);
+  }
+
   // Fly easter eggs
   if (scores.lost === 3) {
     setTimeout(function () { launchFly(pathLeftToTop, 3000); }, 600);
@@ -226,6 +248,7 @@ document.getElementById("reset-btn").addEventListener("click", function () {
   showScores();
   updateStartOverBtn(); // un-cuts-off the player
   unlockAchievement("losing-all-over-again");
+  restoreTakenAway();
 });
 
 // Clears every achievement, then immediately grants one for doing so
@@ -233,7 +256,59 @@ document.getElementById("reset-achievements-btn").addEventListener("click", func
   unlocked = {};
   unlockAchievement("won-nothing"); // also saves the cleared list
   updateFrogCursor(); // pointer comes back
+  restoreTakenAway();
 });
+
+// --- "You can't have any of that either" ---
+// Once the player is cut off (13+ losses) AND has the "wise-guy" achievement, the lose text and
+// scoreboard look clickable. Clicking either fades them both out and grants an achievement.
+var loseTextEl = document.getElementById("lose-text");
+var scoreboardEl = document.getElementById("scoreboard");
+
+function canTakeItAway() {
+  return !!unlocked["wise-guy"] && scores.lost >= CUT_OFF_AT && !loseScreen.hidden;
+}
+
+function updateTakeAway() {
+  var on = canTakeItAway();
+  loseTextEl.classList.toggle("clickable", on);
+  scoreboardEl.classList.toggle("clickable", on);
+}
+
+function takeItAway() {
+  if (!canTakeItAway()) return;
+
+  // First time only: 10 seconds later, one more achievement
+  // (skipped if achievements were reset in the meantime)
+  if (!unlocked["cant-have-that-either"]) {
+    setTimeout(function () {
+      if (unlocked["cant-have-that-either"]) {
+        unlockAchievement("just-stop-looking");
+      }
+    }, 10000);
+  }
+
+  unlockAchievement("cant-have-that-either");
+  hideTakenAway(false);
+}
+
+// Hide the lose text and scoreboard: fade out, or vanish instantly
+function hideTakenAway(instant) {
+  [loseTextEl, scoreboardEl].forEach(function (el) {
+    el.classList.toggle("no-transition", instant);
+    el.classList.add("faded");
+  });
+}
+
+function restoreTakenAway() {
+  [loseTextEl, scoreboardEl].forEach(function (el) {
+    el.classList.remove("faded", "no-transition");
+  });
+  updateTakeAway();
+}
+
+loseTextEl.addEventListener("click", takeItAway);
+scoreboardEl.addEventListener("click", takeItAway);
 
 frogEl.addEventListener("click", function () {
   // 1st click: "Don't touch the frog". 2nd: "I said don't touch the frog".
@@ -245,6 +320,7 @@ frogEl.addEventListener("click", function () {
   } else if (!unlocked["wise-guy"]) {
     unlockAchievement("wise-guy");
     updateFrogCursor();
+    updateTakeAway();
   }
 });
 
@@ -255,6 +331,11 @@ function updateFrogCursor() {
 updateFrogCursor();
 
 startOverBtn.addEventListener("click", function () {
+  if (isStartOverDisabled()) {
+    unlockAchievement("clicked-disabled-button");
+    return; // still does nothing
+  }
   loseScreen.hidden = true;
   startScreen.hidden = false;
+  updateTakeAway();
 });

@@ -42,6 +42,26 @@ p {
   color: #3a9a3a;
   margin: 1rem 0 1.5rem;
   cursor: pointer; /* hints that the frog can be clicked (it shouldn't be!) */
+  user-select: none; /* double-clicking the frog won't highlight the ASCII text */
+}
+
+/* Lose text / scoreboard once they can be "taken away" */
+#lose-text,
+#scoreboard {
+  transition: opacity 1.5s;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.faded {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.no-transition {
+  transition: none !important;
 }
 
 .frog.no-cursor {
@@ -89,8 +109,8 @@ button:hover {
   max-width: 24rem; /* long 9th-loss message wraps instead of stretching */
 }
 
-button:disabled,
-button:disabled:hover {
+button.is-disabled,
+button.is-disabled:hover {
   background: #a9b5a6;
   cursor: not-allowed;
 }
