@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Don't Look at the Frog</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <section id="start-screen">
+      <h1>Would you like to play a game?</h1>
+      <p>You have to not look at the frog.</p>
+      <button id="play-btn" type="button">Play</button>
+    </section>
+
+    <section id="lose-screen" hidden>
+      <h1>You looked at the frog, you lose.</h1>
+      <div>
+<pre class="frog" id="frog">       .-.   .-.
+      ( <span class="eye">@</span> )_( <span class="eye">@</span> )
+    .-'         '-.
+   (  '---------'  )
+    \             /
+  .-/'-._     _.-'\-.
+ (  (    '---'    )  )
+  `-'\_)       (_/'-'</pre>
+      </div>
+      <button id="start-over-btn" type="button">Start over</button>
+    </section>
+
+    <p class="scoreboard">
+      Won: <span id="won">0</span> &middot; Lost: <span id="lost">0</span>
+    </p>
+  </main>
+
+  <div id="corner-buttons">
+    <button id="reset-btn" type="button">Reset scores</button>
+    <button id="reset-achievements-btn" type="button">Reset achievements</button>
+  </div>
+
+  <div id="toasts"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
